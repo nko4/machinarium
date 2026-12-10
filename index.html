@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#090b12" />
+    <meta
+      name="description"
+      content="Palm Blasters: destroy aliens by moving your hands in front of your camera."
+    />
+    <title>Palm Blasters</title>
+  </head>
+  <body>
+    <canvas id="ambient-background" class="ambient-background" aria-hidden="true"></canvas>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Palm Blasters, home">
+          <span class="brand-mark" aria-hidden="true">👾</span>
+          <span>Palm Blasters</span>
+        </a>
+        <div class="topbar-actions">
+          <span id="connection-status" class="status" data-state="connecting">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="connection-label">Connecting leaderboard…</span>
+          </span>
+          <button id="sound-toggle" class="icon-button" type="button" aria-pressed="true" title="Mute or unmute sound">
+            🔊
+          </button>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="game-column" aria-label="Game area">
+          <div class="game-frame">
+            <canvas id="game-canvas" width="1024" height="640">
+              Your browser needs Canvas support to play.
+            </canvas>
+
+            <div id="game-overlay" class="overlay">
+              <div class="overlay-card">
+                <p class="eyebrow">Your body is the controller</p>
+                <h1 id="overlay-title">Move your hands.<br />Destroy the blue alien.</h1>
+                <p id="overlay-copy" class="overlay-copy">
+                  Move your hands in front of the webcam to digitize yourself on the grid.
+                  Keep your head below the green line and stretch to touch the blue alien.
+                </p>
+                <button id="start-button" class="primary-button" type="button">
+                  Enable camera &amp; play
+                </button>
+                <p class="privacy-note">Video is processed locally and never uploaded to a server.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="game-footer">
+            <div class="mode-picker" role="group" aria-label="Game mode">
+              <button class="mode-button is-active" type="button" data-mode="classic" aria-pressed="true">
+                Classic · 10 rounds
+              </button>
+              <button class="mode-button" type="button" data-mode="timeAttack" aria-pressed="false">
+                Time attack · 90 s
+              </button>
+            </div>
+            <p class="hint">Tip: keep your head below the green line and reach upward.</p>
+          </div>
+        </section>
+
+        <aside class="sidebar">
+          <section class="panel stats-panel" aria-label="Scoreboard">
+            <div class="stat">
+              <span class="stat-label">Score</span>
+              <strong id="score-value" class="stat-value">0</strong>
+            </div>
+            <div class="stat">
+              <span id="round-label" class="stat-label">Round</span>
+              <strong id="round-value" class="stat-value">—</strong>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Best</span>
+              <strong id="best-value" class="stat-value">0</strong>
+            </div>
+          </section>
+
+          <p id="time-bonus" class="time-bonus" hidden></p>
+
+          <section id="powerup-panel" class="panel powerup-panel" hidden>
+            <h2>Active power-ups</h2>
+            <ul id="powerup-list" class="powerup-list"></ul>
+          </section>
+
+          <section id="combo-panel" class="panel combo-panel" hidden>
+            <div class="combo-heading">
+              <h2>Combo</h2>
+              <strong id="combo-multiplier">x2</strong>
+            </div>
+            <div class="combo-track">
+              <div id="combo-bar" class="combo-bar"></div>
+            </div>
+          </section>
+
+          <section class="panel effects-panel">
+            <h2>Effects</h2>
+            <label class="field-label" for="control-mode">Alien control</label>
+            <select id="control-mode" class="select-input">
+              <option value="hands">Hand tracking</option>
+              <option value="silhouette">Classic silhouette</option>
+            </select>
+            <p id="control-status" class="effect-hint"></p>
+            <label class="effect-toggle">
+              <input id="shake-toggle" type="checkbox" />
+              Screen shake
+            </label>
+            <label class="effect-toggle">
+              <input id="hitstop-toggle" type="checkbox" />
+              Hit-stop
+            </label>
+          </section>
+
+          <section class="panel">
+            <label class="field-label" for="player-name">Name for the leaderboard</label>
+            <input
+              id="player-name"
+              class="text-input"
+              type="text"
+              maxlength="16"
+              autocomplete="nickname"
+              placeholder="Anonymous"
+              spellcheck="false"
+            />
+          </section>
+
+          <section class="panel leaderboard-panel">
+            <div class="panel-heading">
+              <h2>High scores</h2>
+              <span class="live-badge">Live</span>
+            </div>
+            <ol id="leaderboard" class="leaderboard">
+              <li class="empty-state">No scores yet.</li>
+            </ol>
+          </section>
+
+          <section class="panel how-to">
+            <h2>How to play</h2>
+            <ol>
+              <li>Allow camera access.</li>
+              <li>Place your head below the green line.</li>
+              <li>Move around: your silhouette appears in purple.</li>
+              <li>Reach out and touch the blue alien to score a point.</li>
+              <li>When only a few remain, the blue alien starts jumping between survivors!</li>
+              <li>Hold a tracked hand over lateral power-ups for 250 ms to collect them.</li>
+              <li>Clear the waves or score as many points as possible in 90 seconds.</li>
+            </ol>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <aside id="now-playing" class="now-playing" role="status" aria-live="polite" hidden>
+      <span class="now-playing-icon" aria-hidden="true">♪</span>
+      <div class="now-playing-copy">
+        <span id="now-playing-label" class="now-playing-label">Up next</span>
+        <strong id="track-title"></strong>
+        <span class="track-meta">
+          <span id="track-artist"></span>
+          ·
+          <a id="track-license" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>
+        </span>
+      </div>
+      <button id="next-track" class="now-playing-action" type="button">Next</button>
+      <button id="dismiss-now-playing" class="now-playing-dismiss" type="button" aria-label="Dismiss">×</button>
+    </aside>
+
+    <video id="webcam" playsinline muted hidden></video>
+    <canvas id="capture-canvas" width="320" height="240" hidden></canvas>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

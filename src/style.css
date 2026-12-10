@@ -1,0 +1,714 @@
+@font-face {
+  font-family: 'Atari';
+  src: url('/assets/fonts/atari.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: '8-Bit Wonder';
+  src: url('/assets/fonts/8-bit-wonder.ttf') format('truetype');
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: #edf2ef;
+  background: #080a10;
+  font-synthesis: none;
+  --border: rgb(255 255 255 / 11%);
+  --muted: #98a39f;
+  --panel: rgb(13 17 25 / 88%);
+  --green: #b7f75a;
+  --blue: #7c96f3;
+  --purple: #a855f7;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: radial-gradient(circle at 50% 15%, #111827 0, #080a10 46%, #04050a 100%);
+}
+
+button, input {
+  font: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+input:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.app-shell {
+  position: relative;
+  z-index: 1;
+  width: min(1540px, 100%);
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 0 28px 32px;
+}
+
+.ambient-background {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.topbar {
+  min-height: 78px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: #fff;
+  text-decoration: none;
+  font-family: '8-Bit Wonder', monospace;
+  font-size: clamp(13px, 1.3vw, 18px);
+  letter-spacing: -0.5px;
+}
+
+.brand-mark {
+  font-size: 28px;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #eab308;
+  box-shadow: 0 0 12px currentColor;
+}
+
+.status[data-state='online'] .status-dot {
+  background: var(--green);
+}
+
+.status[data-state='offline'] .status-dot {
+  background: #fb7185;
+}
+
+.icon-button {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: #fff;
+  background: rgb(255 255 255 / 5%);
+  cursor: pointer;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 22px;
+  padding-top: 24px;
+}
+
+.game-column,
+.sidebar {
+  min-width: 0;
+}
+
+.game-frame {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: rgb(5 6 10 / 68%);
+  box-shadow: 0 24px 70px rgb(0 0 0 / 36%);
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 8 / 5;
+  image-rendering: pixelated;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgb(4 6 11 / 76%);
+  backdrop-filter: blur(7px);
+}
+
+.overlay-card {
+  width: min(590px, 100%);
+  text-align: center;
+}
+
+.eyebrow {
+  margin: 0 0 16px;
+  color: var(--green);
+  font-family: '8-Bit Wonder', monospace;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.overlay h1 {
+  margin: 0;
+  color: #fff;
+  font-family: '8-Bit Wonder', monospace;
+  font-size: clamp(24px, 3.4vw, 46px);
+  line-height: 1.35;
+}
+
+.overlay-copy {
+  max-width: 500px;
+  margin: 22px auto 26px;
+  color: #c5ceca;
+  line-height: 1.7;
+}
+
+.primary-button {
+  min-height: 52px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 10px;
+  color: #10150a;
+  background: var(--green);
+  box-shadow: 0 8px 28px rgb(183 247 90 / 20%);
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.primary-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 34px rgb(183 247 90 / 30%);
+}
+
+.primary-button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.privacy-note {
+  margin: 18px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.game-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 15px 2px;
+}
+
+.mode-picker {
+  display: inline-flex;
+  gap: 5px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: rgb(0 0 0 / 22%);
+}
+
+.mode-button {
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 7px;
+  color: var(--muted);
+  background: transparent;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.mode-button.is-active {
+  color: #fff;
+  background: rgb(255 255 255 / 10%);
+}
+
+.mode-button:disabled {
+  cursor: default;
+}
+
+.hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: right;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.panel {
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+.stats-panel {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.stat {
+  min-width: 0;
+}
+
+.stat-label,
+.field-label {
+  display: block;
+  margin-bottom: 7px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.stat-value {
+  display: block;
+  overflow: hidden;
+  color: #fff;
+  font-family: 'Atari', monospace;
+  font-size: clamp(19px, 2vw, 21px);
+  text-overflow: ellipsis;
+}
+
+.text-input {
+  width: 100%;
+  height: 43px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: #fff;
+  background: rgb(255 255 255 / 5%);
+}
+
+.text-input::placeholder {
+  color: #64706b;
+}
+
+.time-bonus {
+  margin: -4px 0 0;
+  color: var(--green);
+  font-family: 'Atari', monospace;
+  font-size: 12px;
+  text-align: center;
+}
+
+.time-bonus.is-empty {
+  color: var(--muted);
+}
+
+.powerup-panel h2 {
+  margin-bottom: 10px;
+}
+
+.powerup-list {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.powerup-list li {
+  color: var(--green);
+  font-family: 'Atari', monospace;
+  font-size: 12px;
+}
+
+.combo-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.combo-heading h2 {
+  margin: 0;
+}
+
+.combo-heading strong {
+  color: #fbbf24;
+  font-family: 'Atari', monospace;
+  font-size: 20px;
+}
+
+.combo-track {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 8%);
+}
+
+.combo-bar {
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: #fbbf24;
+  transition: width 80ms linear;
+}
+
+.effects-panel h2 {
+  margin-bottom: 10px;
+}
+
+.effect-toggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 0;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.effect-toggle input {
+  accent-color: var(--green);
+}
+
+.select-input {
+  width: 100%;
+  height: 38px;
+  margin-bottom: 8px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: #fff;
+  background: rgb(255 255 255 / 5%);
+  font-size: 12px;
+}
+
+.effect-hint {
+  min-height: 16px;
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.panel h2 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.live-badge {
+  color: var(--green);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.leaderboard {
+  min-height: 150px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.leaderboard-entry {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgb(255 255 255 / 6%);
+}
+
+.leaderboard-entry:last-child {
+  border-bottom: 0;
+}
+
+.rank {
+  color: #64706b;
+  font-family: 'Atari', monospace;
+  font-size: 13px;
+}
+
+.player {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.player small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.leaderboard-entry strong {
+  color: var(--green);
+  font-family: 'Atari', monospace;
+  font-size: 18px;
+}
+
+.empty-state {
+  padding: 22px 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.how-to {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.how-to h2 {
+  margin-bottom: 10px;
+  color: #fff;
+}
+
+.how-to ol {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.now-playing {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(500px, calc(100vw - 32px));
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: rgb(13 17 25 / 96%);
+  box-shadow: 0 18px 50px rgb(0 0 0 / 45%);
+  backdrop-filter: blur(12px);
+  animation: now-playing-in 220ms ease-out;
+}
+
+.now-playing-icon {
+  display: grid;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 10px;
+  color: #10150a;
+  background: var(--green);
+  font-size: 20px;
+}
+
+.now-playing-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.now-playing-label {
+  color: var(--green);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+#track-title {
+  overflow: hidden;
+  color: #fff;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.track-meta {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.track-meta a {
+  color: inherit;
+}
+
+.now-playing-action,
+.now-playing-dismiss {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: #fff;
+  background: rgb(255 255 255 / 6%);
+  cursor: pointer;
+}
+
+.now-playing-action {
+  padding: 8px 10px;
+  font-size: 11px;
+}
+
+.now-playing-dismiss {
+  width: 30px;
+  height: 30px;
+  font-size: 18px;
+  line-height: 1;
+}
+
+@keyframes now-playing-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 1050px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stats-panel,
+  .leaderboard-panel {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 680px) {
+  .app-shell {
+    padding: 0 14px 22px;
+  }
+
+  .topbar {
+    min-height: 68px;
+  }
+
+  .brand {
+    font-size: 11px;
+  }
+
+  .status {
+    font-size: 0;
+  }
+
+  .layout {
+    gap: 14px;
+    padding-top: 14px;
+  }
+
+  .overlay {
+    padding: 18px;
+  }
+
+  .overlay h1 {
+    font-size: clamp(20px, 6vw, 30px);
+  }
+
+  .overlay-copy {
+    margin: 15px auto 18px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .privacy-note {
+    display: none;
+  }
+
+  .game-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .mode-picker {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .hint {
+    text-align: center;
+  }
+
+  .sidebar {
+    grid-template-columns: 1fr;
+  }
+
+  .stats-panel,
+  .leaderboard-panel {
+    grid-column: auto;
+  }
+
+  .now-playing {
+    right: 14px;
+    bottom: 14px;
+    left: 14px;
+    width: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .now-playing {
+    animation: none;
+  }
+}

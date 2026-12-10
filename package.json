@@ -1,21 +1,35 @@
 {
-  "name": "Webcam_Space_Invaders",
-  "version": "0.0.1",
-  "description": "Machinarium NKO Proyect",
-  "main": "app.js",
-  "scripts": {
-    "start": "node app.js"
+  "name": "palm-blasters",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Palm Blasters — destroy aliens by moving your hands.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
   },
-  "repository": {
-    "type": "git",
-    "url": "git@github.com:nko4/machinarium.git"
+  "scripts": {
+    "dev": "concurrently -k -n web,api -c cyan,magenta \"npm:dev:web\" \"npm:dev:api\"",
+    "dev:web": "vite",
+    "dev:api": "tsx watch src/server/index.ts",
+    "build": "npm run typecheck && vite build && tsc -p tsconfig.server.json",
+    "start": "node dist-server/server/index.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
-    "nko": "*",
-    "coffee-script": "*",
-    "express": "*",
-    "jade": "*",
-    "stylus": "*",
-    "nib": "*"
+    "@fastify/static": "^11.0.0",
+    "@mediapipe/tasks-vision": "0.10.21",
+    "fastify": "^5.6.2",
+    "ws": "^8.18.3"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "@types/ws": "^8.18.1",
+    "concurrently": "^9.2.1",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.2.7",
+    "vitest": "^4.0.15"
   }
 }

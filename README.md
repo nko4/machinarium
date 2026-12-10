@@ -1,74 +1,139 @@
-## Quick Start
+# Palm Blasters
 
-~~~sh
-# getting the code
-git clone git@github.com:nko4/machinarium.git && cd ./machinarium/
+A 2013 arcade game rebuilt with modern web standards: your silhouette, captured by the webcam, becomes a pixel grid you use to destroy the blue alien. There is no controller, keyboard, or installation: **your body is the controller**.
 
-# developing
+## Quick start
+
+Requirements: **Node.js 22.12 or newer** (the server uses Node's built-in SQLite) and a browser with `getUserMedia` support.
+
+```sh
 npm install
+npm run dev
+```
+
+- Client: <http://localhost:5173>
+- API and WebSocket: <http://localhost:3000>
+
+Camera access requires a secure context: `localhost` works in development. In production, serve the app over HTTPS.
+
+### Production
+
+```sh
+npm run build
 npm start
+```
 
-# deploying (to http://machinarium.2013.nodeknockout.com/)
-./deploy nko
+The server listens on port `3000` by default. Set `PORT` to change it:
 
-# ssh access
-ssh deploy@machinarium.2013.nodeknockout.com
-ssh root@machinarium.2013.nodeknockout.com
-# or, if you get prompted for a password
-ssh -i ./id_deploy deploy@machinarium.2013.nodeknockout.com
-ssh -i ./id_deploy root@machinarium.2013.nodeknockout.com
-~~~
+```sh
+PORT=8080 npm start
+```
 
-Read more about this setup [on our blog][deploying-nko].
+The leaderboard is stored in `data/scores.db`. Webcam video **never leaves the browser**: only frame differences are processed to build the motion grid.
 
-[deploying-nko]: http://blog.nodeknockout.com/post/66039926165/node-knockout-deployment-setup
+Hand tracking also runs locally. The MediaPipe model and WASM runtime are served from `public/assets/models/`. `@mediapipe/tasks-vision` is intentionally pinned to 0.10.21 because later versions include usage telemetry without an opt-out API; the pinned version does not contain that telemetry endpoint.
 
-## Tips
+## Deploying to Railway
 
-### Your Server
+The repository includes a Dockerfile and a GitHub Actions workflow. Railway can build and deploy it directly from GitHub.
 
-We've already set up a basic node server for you. Details:
+1. Push the repository to GitHub and create a Railway project from it.
+2. In the service settings, add a **volume** and mount it at `/data`.
+3. Add the environment variable `SCORES_DB=/data/scores.db`.
+4. Set the healthcheck path to `/api/health`.
+5. Keep the service at **one replica**. The in-memory WebSocket broadcast and SQLite file are designed for a single instance.
+6. Generate a Railway domain or attach a custom domain. Railway provides HTTPS via Let's Encrypt, which is required for camera access.
 
-* Ubuntu 12.04 (Precise) - 64-bit
-* server.js is at: `/home/deploy/current/server.js`
-* logs are at: `/home/deploy/shared/logs/server/current`
-* `runit` keeps the server running.
-  * `sv restart serverjs` - restarts
-  * `sv start serverjs` - starts
-  * `sv stop serverjs` - stops
-  * `ps -ef | grep runsvdir` - to see logs
-  * `cat /etc/service/serverjs/run` - to see the config
+Railway injects `PORT` automatically, and the server listens on it. WebSocket connections use the same origin, so no additional proxy configuration is needed.
 
-You can use the `./deploy` script included in this repo to deploy to your
-server right now. Advanced users, feel free to tweak.
+The Dockerfile builds the Vite client and Node server before starting `npm start`. The local `data/` directory is only for development; production data lives on the mounted volume.
 
-Read more about this setup [on our blog][deploying-nko].
+### Continuous integration
 
-### Vote KO Widget
+`.github/workflows/ci.yml` runs type checking, tests, the production build, and `npm audit` on pull requests and pushes to `master`.
 
-![Vote KO widget](http://f.cl.ly/items/1n3g0W0F0G3V0i0d0321/Screen%20Shot%202012-11-04%20at%2010.01.36%20AM.png)
+## How to play
 
-Use our "Vote KO" widget to let from your app directly. Here's the code for
-including it in your site:
+1. Enter your name and choose a mode.
+2. Allow camera access.
+3. Place your head below the green line.
+4. Move your hands in front of the camera; your movement appears in purple.
+5. Reach out and touch the blue alien to score. When it is destroyed, another alien becomes the target.
+6. When five or fewer aliens remain, the blue alien starts jumping between survivors. If only one remains, it moves around the formation.
+7. Collect lateral power-ups by holding a tracked hand over them for 250 ms. They never react to motion or lighting changes.
+8. Clear the waves or score as many points as possible in 90 seconds.
 
-~~~html
-<iframe src="http://nodeknockout.com/iframe/machinarium" frameborder=0 scrolling=no allowtransparency=true width=115 height=25>
-</iframe>
-~~~
+### Power-ups, combos, and waves
 
-### Tutorials & Free Services
+- **Freeze** stops blue-alien jumps for 4 seconds.
+- **Double** doubles points for 5 seconds.
+- **Pulse** clears nearby white aliens, never the blue one.
+- **Time +3** adds 3 seconds in time-attack mode.
+- Consecutive blue hits within 4 seconds build a `x1–x4` combo. White aliens do not break it.
+- From wave 3, waves cycle through **Drift**, **Restless Blue**, **Scattered**, and **Bonus** modifiers.
+- Screen shake and hit-stop can be disabled independently in the Effects panel.
 
-If you're feeling a bit lost about how to get started or what to use, we've
-got some [great resources for you](http://nodeknockout.com/resources),
-including:
+Power-ups require local hand tracking. If the model is unavailable or tracking is lost, power-ups are disabled and the base game keeps working.
 
-* [How to install node and npm](http://blog.nodeknockout.com/post/65463770933/how-to-install-node-js-and-npm)
-* [Getting started with Express](http://blog.nodeknockout.com/post/65630558855/getting-started-with-express)
-* [OAuth with Passport](http://blog.nodeknockout.com/post/66118192565/getting-started-with-passport)
-* [Going Beyond “Hello World” with Drywall](http://blog.nodeknockout.com/post/65711111886/going-beyond-hello-world-with-drywall)
-* [and many more](http://nodeknockout.com/resources#tutorials)&hellip;
+### Control modes
 
-## Have fun!
+The Effects panel lets you compare two ways of hitting aliens:
 
-If you have any issues, we're on IRC in #nodeknockout on freenode, email us at
-<help@nodeknockout.com>, or tweet [@node_knockout](https://twitter.com/node_knockout).
+- **Hand tracking:** only tracked palm and fingertip positions can destroy aliens. Elbows, lighting changes, and the rest of your silhouette cannot score.
+- **Classic silhouette:** the original motion-grid collision, useful as a fallback or to compare the feel.
+
+The purple silhouette remains visible in both modes. If hand tracking is not ready yet, hand mode temporarily falls back to silhouette and shows a status message.
+
+Modes:
+
+- **Classic:** ten rounds, as in the original project.
+- **Time attack:** ninety seconds to get the highest score. Time rewards draw from a shared 15-second bonus budget per run, so the mode cannot continue forever.
+
+Your personal best is stored in `localStorage`. Completed scores are sent over WebSocket and the leaderboard updates live for every connected player. If the server is unavailable, the local game still works.
+
+## Music
+
+The soundtrack rotates between chiptune and electronic tracks by **Kevin MacLeod**, released under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). Full credits are in [MUSIC.md](MUSIC.md).
+
+Browsers do not allow audio autoplay before the first user interaction. The page therefore shows **Up next** on load and **Now playing** as soon as the music starts.
+
+Looking for more music? Good places to explore are [OpenGameArt](https://opengameart.org/), [Incompetech](https://incompetech.com/music/royalty-free/music.html), and [Free Music Archive](https://freemusicarchive.org/). Always check the license of each individual track; "free to download" does not necessarily mean it can be redistributed or used in an open-source project.
+
+## Development
+
+```sh
+npm run dev          # Vite + WebSocket server
+npm run typecheck    # TypeScript checks
+npm test             # Unit tests with Vitest
+npm run build        # Build client and server
+```
+
+### Structure
+
+```text
+index.html                 UI and scoreboard
+src/
+  main.ts                  UI, camera, game and leaderboard coordination
+  style.css                Responsive design
+  game/
+    game.ts                State, rounds, collisions and scoring
+    motion.ts              Frame differencing and motion grid
+    illumination.ts        Global/local lighting-change rejection
+    hands.ts               Local MediaPipe hand tracking
+    hand-geometry.ts       Landmark mapping and smoothing
+    powerups.ts            Lateral power-up spawning and collection
+    combo.ts               Combo state and multipliers
+    renderer.ts            Canvas 2D rendering and bitmap font
+    camera.ts              getUserMedia lifecycle
+    audio.ts               Music playlist and Web Audio effects
+    leaderboard.ts         WebSocket client
+    storage.ts             localStorage profile and personal best
+  server/
+    index.ts               Fastify, static files and WebSocket
+    scores.ts              Validation and SQLite persistence
+  shared/protocol.ts       Shared message and data types
+tests/                     Unit tests
+public/assets/             Audio, fonts, and local MediaPipe model
+```
+
+The legacy version (Node KO 2013, Express 3, Jade, Stylus, CoffeeScript and jQuery) is preserved in Git history at commit `8a7633c`.

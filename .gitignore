@@ -69,3 +69,11 @@ typings/
 
 # Serverless directories
 .serverless
+
+# Modernización
+node_modules/
+dist/
+dist-server/
+.vite/
+data/*.db
+data/*.db-*

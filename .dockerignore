@@ -1,0 +1,10 @@
+node_modules
+npm-debug.log
+dist
+dist-server
+data
+.git
+.github
+.vite
+coverage
+.DS_Store
